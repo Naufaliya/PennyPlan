@@ -1,0 +1,171 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <cctype>
+using namespace std;
+
+struct Transaksi {
+    string nama;
+    string kategori;
+    int nominal;
+};
+
+Transaksi daftar[1000];
+int jumlahData = 0;
+
+void bacaCSV() {
+    ifstream file("dataset_pennyplan_1000.csv");
+
+    if (!file.is_open()) {
+        cout << "File tidak ditemukan!" << endl;
+        return;
+    }
+
+    string header;
+    getline(file, header);
+
+    while (jumlahData < 1000 && getline(file, daftar[jumlahData].nama, ',')) {
+        getline(file, daftar[jumlahData].kategori, ',');
+        file >> daftar[jumlahData].nominal;
+        file.ignore(10, '\n');
+        jumlahData++;
+    }
+    file.close();
+}
+
+void tampilkanData(int batas) {
+    for (int i = 0; i < jumlahData && i < batas; i++) {
+        cout << i + 1 << ". " << daftar[i].nama << " | "
+             << daftar[i].kategori << " | Rp" << daftar[i].nominal << endl;
+    }
+}
+
+string hurufKecil(string teks) {
+    int panjang = teks.length();
+    for (int i = 0; i < panjang; i++) {
+        teks[i] = tolower(teks[i]);
+    }
+    return teks;
+}
+
+void linearSearch(string kunci, int pilihan) {
+    kunci = hurufKecil(kunci);
+    int ditemukan = 0;
+    int total = 0;
+
+    for (int i = 0; i < jumlahData; i++) {
+        string teks;
+        if (pilihan == 1) {
+            teks = hurufKecil(daftar[i].nama);
+        } else {
+            teks = hurufKecil(daftar[i].kategori);
+        }
+
+        int posisi = teks.find(kunci);
+        if (posisi != -1) {
+            ditemukan++;
+            total = total + daftar[i].nominal;
+            if (ditemukan <= 20) {
+                cout << i + 1 << ". " << daftar[i].nama << " | "
+                     << daftar[i].kategori << " | Rp" << daftar[i].nominal << endl;
+            }
+        }
+    }
+
+    if (ditemukan == 0) {
+        cout << "Data tidak ditemukan." << endl;
+    } else {
+        cout << "Ditemukan " << ditemukan << " transaksi, total Rp" << total << endl;
+    }
+}
+
+void bubbleSort(int naik) {
+    for (int i = 0; i < jumlahData - 1; i++) {
+        for (int j = 0; j < jumlahData - 1 - i; j++) {
+
+            bool tukar = false;
+            if (naik == 1 && daftar[j].nominal > daftar[j + 1].nominal) {
+                tukar = true;
+            }
+            if (naik == 0 && daftar[j].nominal < daftar[j + 1].nominal) {
+                tukar = true;
+            }
+
+            if (tukar) {
+                Transaksi temp = daftar[j];
+                daftar[j] = daftar[j + 1];
+                daftar[j + 1] = temp;
+            }
+        }
+    }
+}
+
+void hitungAnggaran(int anggaran) {
+    int total = 0;
+    for (int i = 0; i < jumlahData; i++) {
+        total = total + daftar[i].nominal;
+    }
+
+    cout << "Anggaran          : Rp" << anggaran << endl;
+    cout << "Total pengeluaran : Rp" << total << endl;
+
+    if (anggaran >= total) {
+        cout << "Sisa anggaran     : Rp" << anggaran - total << endl;
+    } else {
+        cout << "Anggaran kurang Rp" << total - anggaran << "!" << endl;
+    }
+}
+
+int main() {
+    bacaCSV();
+    cout << "Berhasil membaca " << jumlahData << " transaksi." << endl;
+
+    int menu = -1;
+    while (menu != 0) {
+        cout << "\n===== PENNYPLAN =====" << endl;
+        cout << "1. Tampilkan data" << endl;
+        cout << "2. Cari transaksi (Linear Search)" << endl;
+        cout << "3. Urutkan nominal (Bubble Sort)" << endl;
+        cout << "4. Total pengeluaran & sisa anggaran" << endl;
+        cout << "0. Keluar" << endl;
+        cout << "Pilih: ";
+        cin >> menu;
+
+        if (menu == 1) {
+            tampilkanData(20);
+        }
+        else if (menu == 2) {
+            int pilihan;
+            string kunci;
+            cout << "Cari berdasarkan (1=Nama, 2=Kategori): ";
+            cin >> pilihan;
+            cout << "Kata kunci: ";
+            cin.ignore();
+            getline(cin, kunci);
+            linearSearch(kunci, pilihan);
+        }
+        else if (menu == 3) {
+            int naik;
+            cout << "1. Terkecil ke terbesar" << endl;
+            cout << "2. Terbesar ke terkecil" << endl;
+            cout << "Pilih: ";
+            cin >> naik;
+            if (naik == 1) {
+                bubbleSort(1);
+            } else {
+                bubbleSort(0);
+            }
+            cout << "Data sudah diurutkan. 20 data pertama:" << endl;
+            tampilkanData(20);
+        }
+        else if (menu == 4) {
+            int anggaran;
+            cout << "Masukkan anggaran (Rp): ";
+            cin >> anggaran;
+            hitungAnggaran(anggaran);
+        }
+    }
+
+    cout << "Terima kasih!" << endl;
+    return 0;
+}
