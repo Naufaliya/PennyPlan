@@ -1,38 +1,46 @@
-#include <iostream>
-#include <fstream>
-#include <string>
-#include <cctype>
+#include <iostream> // Untuk menampilkan output dan menerima input dari pengguna
+#include <fstream>  // Untuk membaca file CSV
+#include <string>   // Untuk menggunakan tipe data string
+#include <cctype>   // Untuk mengubah huruf menjadi huruf kecil
 using namespace std;
 
+// Struct untuk menyimpan data setiap transaksi
 struct Transaksi {
     string nama;
     string kategori;
     int nominal;
 };
 
+// Array untuk menampung maksimal 1000 data transaksi
 Transaksi daftar[1000];
-int jumlahData = 0;
+int jumlahData = 0; // Menyimpan jumlah transaksi yang berhasil dibaca
 
+// Fungsi untuk membaca data transaksi dari file CSV
 void bacaCSV() {
     ifstream file("dataset_pennyplan_1000.csv");
 
+    // Memeriksa apakah file berhasil dibuka
     if (!file.is_open()) {
         cout << "File tidak ditemukan!" << endl;
         return;
     }
 
+    // Melewati baris pertama karena berisi judul kolom (header)
     string header;
     getline(file, header);
 
+    // Membaca data CSV satu per satu dan menyimpannya ke dalam array
     while (jumlahData < 1000 && getline(file, daftar[jumlahData].nama, ',')) {
         getline(file, daftar[jumlahData].kategori, ',');
         file >> daftar[jumlahData].nominal;
         file.ignore(10, '\n');
         jumlahData++;
     }
-    file.close();
+
+    file.close(); // Menutup file setelah selesai dibaca
 }
 
+// Fungsi untuk menampilkan data transaksi sesuai jumlah yang ditentukan
 void tampilkanData(int batas) {
     for (int i = 0; i < jumlahData && i < batas; i++) {
         cout << i + 1 << ". " << daftar[i].nama << " | "
@@ -40,6 +48,8 @@ void tampilkanData(int batas) {
     }
 }
 
+// Fungsi untuk mengubah seluruh huruf dalam teks menjadi huruf kecil
+// Tujuannya agar pencarian tidak membedakan huruf besar dan kecil
 string hurufKecil(string teks) {
     int panjang = teks.length();
     for (int i = 0; i < panjang; i++) {
@@ -48,23 +58,30 @@ string hurufKecil(string teks) {
     return teks;
 }
 
+// Fungsi Linear Search untuk mencari transaksi berdasarkan nama atau kategori
 void linearSearch(string kunci, int pilihan) {
     kunci = hurufKecil(kunci);
     int ditemukan = 0;
     int total = 0;
 
+    // Memeriksa setiap data transaksi satu per satu
     for (int i = 0; i < jumlahData; i++) {
         string teks;
+
+        // Menentukan bagian data yang akan dicari
         if (pilihan == 1) {
             teks = hurufKecil(daftar[i].nama);
         } else {
             teks = hurufKecil(daftar[i].kategori);
         }
 
+        // Memeriksa apakah kata kunci terdapat dalam data
         int posisi = teks.find(kunci);
         if (posisi != -1) {
             ditemukan++;
             total = total + daftar[i].nominal;
+
+            // Menampilkan maksimal 20 transaksi yang ditemukan
             if (ditemukan <= 20) {
                 cout << i + 1 << ". " << daftar[i].nama << " | "
                      << daftar[i].kategori << " | Rp" << daftar[i].nominal << endl;
@@ -72,6 +89,7 @@ void linearSearch(string kunci, int pilihan) {
         }
     }
 
+    // Menampilkan hasil pencarian dan total nominal transaksi
     if (ditemukan == 0) {
         cout << "Data tidak ditemukan." << endl;
     } else {
@@ -79,18 +97,25 @@ void linearSearch(string kunci, int pilihan) {
     }
 }
 
+// Fungsi Bubble Sort untuk mengurutkan transaksi berdasarkan nominal
 void bubbleSort(int naik) {
+    // Membandingkan nominal transaksi yang bersebelahan secara berulang
     for (int i = 0; i < jumlahData - 1; i++) {
         for (int j = 0; j < jumlahData - 1 - i; j++) {
 
             bool tukar = false;
+
+            // Mengurutkan nominal dari terkecil ke terbesar
             if (naik == 1 && daftar[j].nominal > daftar[j + 1].nominal) {
                 tukar = true;
             }
+
+            // Mengurutkan nominal dari terbesar ke terkecil
             if (naik == 0 && daftar[j].nominal < daftar[j + 1].nominal) {
                 tukar = true;
             }
 
+            // Menukar posisi data jika urutannya belum sesuai
             if (tukar) {
                 Transaksi temp = daftar[j];
                 daftar[j] = daftar[j + 1];
@@ -100,8 +125,11 @@ void bubbleSort(int naik) {
     }
 }
 
+// Fungsi untuk menghitung total pengeluaran dan membandingkannya dengan anggaran
 void hitungAnggaran(int anggaran) {
     int total = 0;
+
+    // Menjumlahkan seluruh nominal transaksi
     for (int i = 0; i < jumlahData; i++) {
         total = total + daftar[i].nominal;
     }
@@ -109,6 +137,7 @@ void hitungAnggaran(int anggaran) {
     cout << "Anggaran          : Rp" << anggaran << endl;
     cout << "Total pengeluaran : Rp" << total << endl;
 
+    // Memeriksa apakah anggaran mencukupi untuk seluruh pengeluaran
     if (anggaran >= total) {
         cout << "Sisa anggaran     : Rp" << anggaran - total << endl;
     } else {
@@ -117,10 +146,13 @@ void hitungAnggaran(int anggaran) {
 }
 
 int main() {
+    // Membaca seluruh data transaksi saat program pertama kali dijalankan
     bacaCSV();
     cout << "Berhasil membaca " << jumlahData << " transaksi." << endl;
 
     int menu = -1;
+
+    // Menampilkan menu secara berulang sampai pengguna memilih keluar
     while (menu != 0) {
         cout << "\n===== PENNYPLAN =====" << endl;
         cout << "1. Tampilkan data" << endl;
@@ -131,9 +163,12 @@ int main() {
         cout << "Pilih: ";
         cin >> menu;
 
+        // Menu 1: Menampilkan 20 data transaksi pertama
         if (menu == 1) {
             tampilkanData(20);
         }
+
+        // Menu 2: Mencari transaksi berdasarkan nama atau kategori
         else if (menu == 2) {
             int pilihan;
             string kunci;
@@ -144,20 +179,26 @@ int main() {
             getline(cin, kunci);
             linearSearch(kunci, pilihan);
         }
+
+        // Menu 3: Mengurutkan data berdasarkan nominal transaksi
         else if (menu == 3) {
             int naik;
             cout << "1. Terkecil ke terbesar" << endl;
             cout << "2. Terbesar ke terkecil" << endl;
             cout << "Pilih: ";
             cin >> naik;
+
             if (naik == 1) {
                 bubbleSort(1);
             } else {
                 bubbleSort(0);
             }
+
             cout << "Data sudah diurutkan. 20 data pertama:" << endl;
             tampilkanData(20);
         }
+
+        // Menu 4: Menghitung total pengeluaran dan sisa anggaran
         else if (menu == 4) {
             int anggaran;
             cout << "Masukkan anggaran (Rp): ";
@@ -167,5 +208,5 @@ int main() {
     }
 
     cout << "Terima kasih!" << endl;
-    return 0;
+    return 0; // Menandakan program selesai dijalankan
 }
